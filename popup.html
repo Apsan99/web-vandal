@@ -1,0 +1,72 @@
+<form action="/submit" method=<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Web Vandal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="header">
+    <span class="logo">🥷</span>
+    <div>
+      <div class="title">WEB VANDAL</div>
+      <div class="sub">// destroy responsibly</div>
+    </div>
+  </div>
+
+  <!-- Big toggle -->
+  <button id="btn-toggle" class="btn-toggle">
+    <span id="toggle-icon">💀</span>
+    <span id="toggle-label">START VANDALIZING</span>
+  </button>
+
+  <!-- Tool selector -->
+  <div class="section-label">TOOL</div>
+  <div class="tool-grid">
+    <button class="tool-btn active" data-tool="spray">
+      <span>🫧</span><small>Spray</small>
+    </button>
+    <button class="tool-btn" data-tool="marker">
+      <span>✏️</span><small>Marker</small>
+    </button>
+    <button class="tool-btn" data-tool="sticker">
+      <span>💣</span><small>Sticker</small>
+    </button>
+  </div>
+
+  <!-- Color swatches -->
+  <div class="section-label">COLOR</div>
+  <div class="color-row">
+    <div class="swatch active" data-color="#FF3333" style="background:#FF3333"></div>
+    <div class="swatch" data-color="#FF6B00" style="background:#FF6B00"></div>
+    <div class="swatch" data-color="#FFD600" style="background:#FFD600"></div>
+    <div class="swatch" data-color="#00FF88" style="background:#00FF88"></div>
+    <div class="swatch" data-color="#00CFFF" style="background:#00CFFF"></div>
+    <div class="swatch" data-color="#CC00FF" style="background:#CC00FF"></div>
+    <div class="swatch" data-color="#FFFFFF" style="background:#FFFFFF;outline:1px solid #444"></div>
+    <div class="swatch" data-color="#111111" style="background:#111111"></div>
+    <label class="swatch swatch-custom" title="Custom Color">
+      <span>＋</span>
+      <input type="color" id="color-picker" value="#FF3333" />
+    </label>
+  </div>
+
+  <!-- Size slider -->
+  <div class="section-label">SIZE &nbsp;<span id="size-display">20</span>px</div>
+  <input type="range" id="size-slider" class="slider" min="5" max="60" value="20" />
+
+  <!-- Hint -->
+  <div class="hint">⌨️ Hold <kbd>ALT</kbd> to draw without opening popup</div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <button id="btn-reset" class="btn-reset">🗑️ RESET PAGE</button>
+    <div class="chaos-pill">CHAOS: <span id="chaos-state">OFF</span></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
