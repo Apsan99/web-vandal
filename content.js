@@ -1,13 +1,13 @@
 
 
 (function () {
-  // Don't inject twice if the script somehow runs again
+
   if (window.__webVandalInitialized) return;
   window.__webVandalInitialized = true;
 
-  // ---- State ----
-  let isVandalizing = false;    // drawing mode on/off
-  let currentTool = 'spray';   // spray | marker | sticker
+  
+  let isVandalizing = false;    
+  let currentTool = 'spray';   
   let currentColor = '#FF3333';
   let brushSize = 20;
   let isDrawing = false;
@@ -17,9 +17,9 @@
 
   // sticker list — just emojis for now
   const STICKERS = ['🔥', '💀', '⚡', '🤙', '🚨', '💣', '🎭', '👁️', '🤡', '🏴‍☠️'];
-  let stickerIndex = 0; // cycles through stickers on each click
+  let stickerIndex = 0; 
 
-  // ---- Canvas Setup ----
+  
   const canvas = document.createElement('canvas');
   canvas.id = '__web-vandal-canvas__';
 
@@ -31,7 +31,7 @@
     width: '100vw',
     height: '100vh',
     zIndex: '2147483647',
-    pointerEvents: 'none', // click-through by default
+    pointerEvents: 'none', 
     imageRendering: 'pixelated',
   });
 
@@ -39,16 +39,15 @@
 
   const ctx = canvas.getContext('2d');
 
-  // ---- Resize Handling ----
-  // We need to save the drawing before resize then redraw it.
-  // This is a bit hacky but it works.
+
+  
   let savedImageData = null;
 
   function resizeCanvas() {
     const w = window.innerWidth;
     const h = window.innerHeight;
 
-    // Grab current drawing before we wipe it
+    
     if (canvas.width > 0 && canvas.height > 0) {
       savedImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     }
@@ -56,7 +55,7 @@
     canvas.width = w;
     canvas.height = h;
 
-    // Restore the saved drawing after resize
+    
     if (savedImageData) {
       ctx.putImageData(savedImageData, 0, 0);
     }
@@ -64,15 +63,15 @@
 
   resizeCanvas();
 
-  // Debounce resize so we're not thrashing the canvas on every pixel
+  
   let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(resizeCanvas, 150);
   });
 
-  // ---- The "Chaos" Effect ----
-  // Applies a CSS filter + subtle transform to the page body to make it feel "broken"
+  
+  
   function applyChaos() {
     if (chaosApplied) return;
     chaosApplied = true;
@@ -91,7 +90,7 @@
     const randomFilter = chaosStyles[Math.floor(Math.random() * chaosStyles.length)];
     const randomTransform = transforms[Math.floor(Math.random() * transforms.length)];
 
-    // Only touch body, not our canvas
+    
     document.body.style.transition = 'filter 0.6s ease, transform 0.6s ease';
     document.body.style.filter = randomFilter;
     document.body.style.transform = randomTransform;
@@ -105,29 +104,28 @@
     document.body.style.transition = 'filter 0.4s ease, transform 0.4s ease';
   }
 
-  // ---- Spray Paint Tool ----
-  // The real magic. Random particle distribution inside a circle.
-  // More particles = denser coverage near center, sparser at edges. Feels real.
+  
+  
+
   function sprayPaint(x, y) {
-    const density = 35; // number of dots per spray burst
+    const density = 66; // number of dots per spray burst
     const radius = brushSize;
 
     ctx.save();
     ctx.fillStyle = currentColor;
 
     for (let i = 0; i < density; i++) {
-      // Gaussian-ish distribution: pick a random angle and distance
+      
       const angle = Math.random() * Math.PI * 2;
-      // Squared random gives us more particles near center
+      
       const dist = Math.pow(Math.random(), 0.6) * radius;
 
       const px = x + Math.cos(angle) * dist;
       const py = y + Math.sin(angle) * dist;
 
-      // Vary opacity slightly for texture
+      
       ctx.globalAlpha = Math.random() * 0.6 + 0.2;
-
-      // Tiny dots — average 1.5px radius
+    
       const dotSize = Math.random() * 1.5 + 0.5;
       ctx.beginPath();
       ctx.arc(px, py, dotSize, 0, Math.PI * 2);
@@ -137,8 +135,7 @@
     ctx.restore();
   }
 
-  // ---- Marker Tool ----
-  // Smooth continuous line. Works like a felt-tip pen.
+  
   function markerDraw(x, y) {
     ctx.save();
     ctx.strokeStyle = currentColor;
@@ -148,7 +145,7 @@
     ctx.globalAlpha = 0.85;
 
     ctx.beginPath();
-    // Mid-point smoothing between last pos and current
+    
     const midX = (lastX + x) / 2;
     const midY = (lastY + y) / 2;
     ctx.moveTo(lastX, lastY);
@@ -158,9 +155,7 @@
     ctx.restore();
   }
 
-  // ---- Sticker Tool ----
-  // Places an emoji at the exact cursor position.
-  // Cycles through the sticker array on each click.
+
   function placeSticker(x, y) {
     const sticker = STICKERS[stickerIndex % STICKERS.length];
     stickerIndex++;
@@ -171,7 +166,7 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Slight random tilt — stickers shouldn't be perfectly upright
+  
     const tiltAngle = (Math.random() - 0.5) * 0.5;
     ctx.translate(x, y);
     ctx.rotate(tiltAngle);
@@ -181,7 +176,7 @@
     ctx.restore();
   }
 
-  // ---- Event Handlers ----
+  
 
   function getPos(e) {
     // Works for both mouse and touch events
@@ -225,7 +220,7 @@
       lastX = x;
       lastY = y;
     }
-    // sticker only fires on click, not drag
+   
   }
 
   function handleEnd(e) {
@@ -244,9 +239,7 @@
   canvas.addEventListener('touchmove', handleMove, { passive: false });
   canvas.addEventListener('touchend', handleEnd);
 
-  // ---- ALT Key Toggle ----
-  // Hold ALT to enter vandalize mode without opening the popup.
-  // fix this later maybe? feels good enough for now
+  
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Alt') {
       e.preventDefault();
@@ -260,7 +253,7 @@
     }
   });
 
-  // ---- Activation Logic ----
+  
   function setVandalizing(state) {
     isVandalizing = state;
     canvas.style.pointerEvents = state ? 'auto' : 'none';
@@ -274,7 +267,7 @@
     return 'crosshair';
   }
 
-  // ---- Reset ----
+  
   function resetCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     savedImageData = null;
@@ -282,8 +275,7 @@
     stickerIndex = 0;
   }
 
-  // ---- Message Bridge ----
-  // The popup talks to us via chrome.tabs.sendMessage
+ 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     switch (msg.action) {
       case 'startVandalizing':
@@ -321,7 +313,7 @@
         break;
 
       case 'getState':
-        // Popup asks for current state on open
+        
         sendResponse({ isVandalizing, currentTool, currentColor, brushSize });
         break;
 
@@ -329,7 +321,11 @@
         sendResponse({ ok: false, error: 'unknown action' });
     }
 
-    return true; // keep message channel open for async responses
+    return true; 
   });
 
 })();
+
+
+
+
